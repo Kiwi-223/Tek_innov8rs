@@ -15,9 +15,10 @@ import {
 interface TaskFilterProps {
   tasks: TaskWithStatus[];
   taskStatuses: TaskStatus[];
+  userId: string;
 }
 
-export function TaskFilter({ tasks, taskStatuses }: TaskFilterProps) {
+export function TaskFilter({ tasks, taskStatuses, userId }: TaskFilterProps) {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const filteredTasks = tasks.filter((task) => {
@@ -43,7 +44,7 @@ export function TaskFilter({ tasks, taskStatuses }: TaskFilterProps) {
           </SelectContent>
         </Select>
       </div>
-      <TaskList tasks={filteredTasks} />
+      <TaskList tasks={filteredTasks} userId={userId} />
     </div>
   );
 }

@@ -26,9 +26,10 @@ import { Pencil, Trash2 } from "lucide-react";
 
 interface EditTaskDialogProps {
   task: TaskWithStatus;
+  userId: string;
 }
 
-export function EditTaskDialog({ task }: EditTaskDialogProps) {
+export function EditTaskDialog({ task, userId }: EditTaskDialogProps) {
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [taskStatuses, setTaskStatuses] = useState<TaskStatus[]>([]);
@@ -46,7 +47,7 @@ export function EditTaskDialog({ task }: EditTaskDialogProps) {
     formData.append("status", status);
 
     try {
-      await updateTaskAction(task.id, formData);
+      await updateTaskAction(task.id, userId, formData);
       setOpen(false);
     } catch (error) {
       console.error("Failed to update task:", error);
@@ -60,7 +61,7 @@ export function EditTaskDialog({ task }: EditTaskDialogProps) {
     
     setIsLoading(true);
     try {
-      await deleteTaskAction(task.id, task.projectId);
+      await deleteTaskAction(task.id, userId, task.projectId);
       setOpen(false);
     } catch (error) {
       console.error("Failed to delete task:", error);

@@ -28,7 +28,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               <CardTitle>{project.title}</CardTitle>
               <CardDescription className="line-clamp-2">
                 {project.description ? (
-                  <span dangerouslySetInnerHTML={{ __html: project.description }} />
+                  <span>{project.description}</span>
                 ) : (
                   "No description"
                 )}

@@ -19,9 +19,10 @@ import { Pencil, Trash2 } from "lucide-react";
 
 interface EditProjectDialogProps {
   project: Project;
+  userId: string;
 }
 
-export function EditProjectDialog({ project }: EditProjectDialogProps) {
+export function EditProjectDialog({ project, userId }: EditProjectDialogProps) {
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -33,7 +34,7 @@ export function EditProjectDialog({ project }: EditProjectDialogProps) {
     const formData = new FormData(e.currentTarget);
 
     try {
-      await updateProjectAction(project.id, formData);
+      await updateProjectAction(project.id, userId, formData);
       setOpen(false);
     } catch (error) {
       console.error("Failed to update project:", error);
@@ -47,7 +48,7 @@ export function EditProjectDialog({ project }: EditProjectDialogProps) {
     
     setIsLoading(true);
     try {
-      await deleteProjectAction(project.id);
+      await deleteProjectAction(project.id, userId);
       setOpen(false);
       router.push("/");
     } catch (error) {

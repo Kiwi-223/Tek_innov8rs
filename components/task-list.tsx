@@ -8,9 +8,10 @@ import { Circle, CircleDot, CheckCircle2 } from "lucide-react";
 
 interface TaskListProps {
   tasks: TaskWithStatus[];
+  userId: string;
 }
 
-export function TaskList({ tasks }: TaskListProps) {
+export function TaskList({ tasks, userId }: TaskListProps) {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "In Progress":
@@ -57,13 +58,13 @@ export function TaskList({ tasks }: TaskListProps) {
                   <CardTitle className="">{task.title}</CardTitle>
                   {task.description && (
                     <CardDescription className="">
-                      <span dangerouslySetInnerHTML={{ __html: task.description }} />
+                      {task.description}
                     </CardDescription>
                   )}
               </div>
               <div className="flex items-center gap-2">
                 {getStatusBadge(task.status.name)}
-                <EditTaskDialog task={task} />
+                <EditTaskDialog task={task} userId={userId} />
               </div>
             </div>
           </CardHeader>

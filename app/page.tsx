@@ -11,7 +11,7 @@ export default async function Home() {
   });
 
   // Proxy handles auth redirect, so session should exist
-  if (!session) {
+  if (!session ) {
     return null;
   }
 

@@ -27,9 +27,10 @@ import { Plus } from "lucide-react";
 interface CreateTaskDialogProps {
   projectId: string;
   taskStatuses: TaskStatus[];
+  userId: string;
 }
 
-export function CreateTaskDialog({ projectId, taskStatuses }: CreateTaskDialogProps) {
+export function CreateTaskDialog({ projectId, taskStatuses, userId }: CreateTaskDialogProps) {
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const defaultStatus = taskStatuses.find(s => s.name === "Incomplete");
@@ -42,8 +43,10 @@ export function CreateTaskDialog({ projectId, taskStatuses }: CreateTaskDialogPr
     const formData = new FormData(e.currentTarget);
     formData.append("projectId", projectId);
     formData.append("status", status);
+    formData.append("userId", userId);
 
     try {
+      // console.log("Creating task with data:", Object.fromEntries(formData.entries()));
       await createTaskAction(formData);
       setOpen(false);
       setStatus(defaultStatus?.id || taskStatuses[0]?.id || "");

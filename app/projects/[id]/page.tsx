@@ -20,13 +20,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   });
 
   // Proxy handles auth redirect, so session should exist
-  if (!session) {
+  if (!session ) {
     return null;
   }
 
   const { id } = await params;
   const [project, taskStatuses] = await Promise.all([
-    getProjectById(id),
+    getProjectById(id, session.user.id),
     getAllTaskStatuses()
   ]);
 
@@ -63,13 +63,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 <CardTitle className="text-3xl">{project.title}</CardTitle>
                 <CardDescription className="text-base">
                   {project.description ? (
-                    <span dangerouslySetInnerHTML={{ __html: project.description }} />
+                    <span>{project.description}</span>
                   ) : (
                     "No description provided"
                   )}
                 </CardDescription>
               </div>
-              <EditProjectDialog project={project} />
+              <EditProjectDialog project={project} userId={session.user.id} />
             </div>
           </CardHeader>
           <CardContent>
@@ -89,10 +89,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-semibold">Tasks</h2>
-            <CreateTaskDialog projectId={project.id} taskStatuses={taskStatuses} />
+            <CreateTaskDialog projectId={project.id} taskStatuses={taskStatuses} userId={session.user.id} />
           </div>
 
-          <TaskFilter tasks={project.tasks} taskStatuses={taskStatuses} />
+          <TaskFilter tasks={project.tasks} taskStatuses={taskStatuses} userId={session.user.id} />
         </div>
       </div>
     </div>

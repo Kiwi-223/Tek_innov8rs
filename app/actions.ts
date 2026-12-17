@@ -12,22 +12,32 @@ import {
   searchProjects,
 } from "@/lib/services";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 
-export async function getProjectsAction(userId: string) {
-  return await getAllProjects(userId);
+// Server actions are public POST endpoints: always take the user from the session, never from the client
+async function requireUserId(): Promise<string> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) throw new Error("Unauthorized");
+  return session.user.id;
+}
+
+export async function getProjectsAction() {
+  return await getAllProjects(await requireUserId());
 }
 
 export async function getTaskStatusesAction() {
+  await requireUserId();
   return await getAllTaskStatuses();
 }
 
 export async function createProjectAction(formData: FormData) {
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
-  const userId = formData.get("userId") as string;
+  const userId = await requireUserId();
 
-  if (!title || !userId) {
-    throw new Error("Title and userId are required");
+  if (!title) {
+    throw new Error("Title is required");
   }
 
   const project = await createProject({
@@ -44,7 +54,7 @@ export async function updateProjectAction(projectId: string, formData: FormData)
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
 
-  const project = await updateProject(projectId, {
+  const project = await updateProject(projectId, await requireUserId(), {
     title: title || undefined,
     description: description || undefined,
   });
@@ -55,7 +65,7 @@ export async function updateProjectAction(projectId: string, formData: FormData)
 }
 
 export async function deleteProjectAction(projectId: string) {
-  await deleteProject(projectId);
+  await deleteProject(projectId, await requireUserId());
   revalidatePath("/");
 }
 
@@ -69,7 +79,7 @@ export async function createTaskAction(formData: FormData) {
     throw new Error("Title, projectId, and statusId are required");
   }
 
-  const task = await createTask({
+  const task = await createTask(await requireUserId(), {
     title,
     description: description || undefined,
     statusId,
@@ -85,7 +95,7 @@ export async function updateTaskAction(taskId: string, formData: FormData) {
   const description = formData.get("description") as string;
   const statusId = formData.get("status") as string;
 
-  const task = await updateTask(taskId, {
+  const task = await updateTask(taskId, await requireUserId(), {
     title: title || undefined,
     description: description || undefined,
     statusId: statusId || undefined,
@@ -96,10 +106,10 @@ export async function updateTaskAction(taskId: string, formData: FormData) {
 }
 
 export async function deleteTaskAction(taskId: string, projectId: string) {
-  await deleteTask(taskId);
+  await deleteTask(taskId, await requireUserId());
   revalidatePath(`/projects/${projectId}`);
 }
 
-export async function searchProjectsAction(userId: string, searchQuery: string) {
-  return await searchProjects(userId, searchQuery);
+export async function searchProjectsAction(searchQuery: string) {
+  return await searchProjects(await requireUserId(), searchQuery);
 }

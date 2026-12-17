@@ -64,8 +64,10 @@ Create a `.env` file in the root directory and add the following variables:
 ```env
 DATABASE_URL="file:./prisma/dev.db"
 BETTER_AUTH_SECRET="your_better_auth_secret"
+SEED_USER_PASSWORD="choose_a_demo_password"
 ```
 Run `npm run better-auth:secret` to generate a secure Better Auth secret to the console, which you can copy and paste into your `.env` file.
+`SEED_USER_PASSWORD` is the password given to the demo users when you seed the database (at least 8 characters).
 
 4. **Set up the database:**
 
@@ -88,11 +90,11 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to see the a
 Note: If you ran the command to seed the database, you can log in with the following credentials:
 - User: John Doe
   - email: john.doe@taskify.com
-  - password: password123
+  - password: the `SEED_USER_PASSWORD` value from your `.env`
 
 - User: Jane Doe
   - email: jane.doe@taskify.com
-  - password: password123
+  - password: the `SEED_USER_PASSWORD` value from your `.env`
 
 ### Available Scripts
 

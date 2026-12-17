@@ -26,7 +26,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const { id } = await params;
   const [project, taskStatuses] = await Promise.all([
-    getProjectById(id),
+    getProjectById(id, session.user.id),
     getAllTaskStatuses()
   ]);
 
@@ -63,7 +63,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 <CardTitle className="text-3xl">{project.title}</CardTitle>
                 <CardDescription className="text-base">
                   {project.description ? (
-                    <span dangerouslySetInnerHTML={{ __html: project.description }} />
+                    project.description
                   ) : (
                     "No description provided"
                   )}

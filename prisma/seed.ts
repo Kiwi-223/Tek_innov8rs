@@ -2,6 +2,11 @@ import { prismaClient } from "../lib/db";
 import { auth } from "../lib/auth";
 
 async function main() {
+  // Demo password comes from .env so it is never committed (lib/db loads dotenv)
+  const password = process.env.SEED_USER_PASSWORD;
+  if (!password) {
+    throw new Error("Set SEED_USER_PASSWORD in .env before seeding (min 8 characters)");
+  }
 
   await prismaClient.session.deleteMany();
 
@@ -9,7 +14,7 @@ async function main() {
   const signUpJohnDoeResult = await auth.api.signUpEmail({
     body: {
       email: "john.doe@taskify.com",
-      password: "password123",
+      password,
       name: "John Doe",
     },
   });
@@ -25,7 +30,7 @@ async function main() {
   const signUpJaneDoeResult = await auth.api.signUpEmail({
     body: {
       email: "jane.doe@taskify.com",
-      password: "password123",
+      password,
       name: "Jane Doe",
     },
   });
@@ -145,9 +150,8 @@ async function main() {
   console.log("\n✅ Database seeded successfully!");
   console.log("\nDemo credentials:");
   console.log("Email: john.doe@taskify.com");
-  console.log("Password: password123");
   console.log("Email: jane.doe@taskify.com");
-  console.log("Password: password123");
+  console.log("Password: the SEED_USER_PASSWORD value in .env");
 }
 
 main()

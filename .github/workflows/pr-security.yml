@@ -1,0 +1,63 @@
+name: PR Security Checks
+
+# Default pull_request types = opened, synchronize (new commits), reopened
+on:
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-security-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # GitHub: block PRs that add dependencies with known vulnerabilities.
+  # CodeQL runs separately through the repo's CodeQL default setup.
+  dependency-review:
+    name: GitHub Dependency Review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+
+  snyk-code:
+    name: Snyk Code (SAST)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to the Security tab
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check Snyk token
+        if: env.SNYK_TOKEN == ''
+        run: |
+          echo "::error::SNYK_TOKEN secret is not set. Add it under Settings > Secrets and variables > Actions."
+          exit 1
+
+      - name: Run Snyk Code
+        id: snyk
+        uses: snyk/actions/node@v1
+        continue-on-error: true # let the SARIF upload run, then fail below
+        with:
+          command: code test
+          args: --sarif-file-output=snyk-code.sarif
+
+      - name: Upload results to GitHub Code Scanning
+        if: always() && hashFiles('snyk-code.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: snyk-code.sarif
+          category: snyk-code
+
+      - name: Fail if Snyk found issues
+        if: steps.snyk.outcome == 'failure'
+        run: |
+          echo "::error::Snyk Code found issues (or failed to run). See the step log and the Security tab."
+          exit 1
